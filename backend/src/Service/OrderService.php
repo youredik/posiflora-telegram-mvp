@@ -7,6 +7,7 @@ namespace App\Service;
 use App\Entity\Order;
 use App\Repository\OrderRepository;
 use App\Service\Dto\OrderCreationResult;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
@@ -19,10 +20,29 @@ final class OrderService
     ) {
     }
 
+    /**
+     * Creates an order with HTTP-level idempotency on (shop_id, number):
+     * a repeated POST with the same number returns the existing order and
+     * does not trigger a second Telegram notification.
+     */
     public function createOrder(int $shopId, string $number, string $total, string $customerName): OrderCreationResult
     {
+        $existing = $this->orderRepo->findByShopAndNumber($shopId, $number);
+        if ($existing !== null) {
+            return new OrderCreationResult($existing, OrderCreationResult::NOTIFY_SKIPPED);
+        }
+
         $order = new Order($shopId, $number, $total, $customerName);
-        $this->orderRepo->save($order);
+        try {
+            $this->orderRepo->save($order);
+        } catch (UniqueConstraintViolationException) {
+            // Race condition — another request created the same (shop, number) concurrently.
+            $existing = $this->orderRepo->findByShopAndNumber($shopId, $number);
+            if ($existing !== null) {
+                return new OrderCreationResult($existing, OrderCreationResult::NOTIFY_SKIPPED);
+            }
+            throw new \RuntimeException('order race resolution failed');
+        }
 
         // Telegram failures must NOT block order creation — wrap and log.
         try {

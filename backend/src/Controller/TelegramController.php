@@ -44,9 +44,11 @@ final class TelegramController
         );
 
         return new JsonResponse([
+            'id' => $integration->getId(),
             'shopId' => $integration->getShopId(),
             'chatId' => ChatIdMasker::mask($integration->getChatId()),
             'enabled' => $integration->isEnabled(),
+            'createdAt' => $integration->getCreatedAt()->format(DATE_ATOM),
             'updatedAt' => $integration->getUpdatedAt()->format(DATE_ATOM),
         ]);
     }

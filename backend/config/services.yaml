@@ -27,6 +27,12 @@ services:
             $apiBase: '%telegram.api_base%'
             $logger: '@logger'
 
+    # Wrap the framework logger to mask Telegram bot tokens in any log line
+    # (Symfony HTTP client otherwise logs full request URLs with secrets).
+    App\Logging\TokenScrubbingLogger:
+        decorates: logger
+        arguments: ['@.inner']
+
     App\EventListener\CorsListener:
         arguments:
             $allowOriginPattern: '%env(string:CORS_ALLOW_ORIGIN)%'

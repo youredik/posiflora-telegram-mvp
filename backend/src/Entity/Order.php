@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: 'orders')]
+#[ORM\UniqueConstraint(name: 'orders_shop_number_unique', columns: ['shop_id', 'number'])]
 class Order
 {
     #[ORM\Id]

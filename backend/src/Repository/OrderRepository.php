@@ -24,4 +24,9 @@ class OrderRepository extends ServiceEntityRepository
         $em->persist($order);
         $em->flush();
     }
+
+    public function findByShopAndNumber(int $shopId, string $number): ?Order
+    {
+        return $this->findOneBy(['shopId' => $shopId, 'number' => $number]);
+    }
 }

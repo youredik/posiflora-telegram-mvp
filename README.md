@@ -157,10 +157,16 @@ HTTP (Controller)
 - **Repository** ([backend/src/Repository](backend/src/Repository)) — все запросы к БД, без прямого SQL в сервисах.
 - **TelegramClient** ([backend/src/Telegram](backend/src/Telegram)) — внешняя интеграция за интерфейсом.
 
-### Идемпотентность (двойная защита)
+### Идемпотентность (двойная защита на двух уровнях)
 
-1. **Pre-check**: перед отправкой проверяем `telegram_send_log.findByShopAndOrder(shopId, orderId)`. Если запись есть — статус `skipped`.
-2. **Unique constraint** `unique(shop_id, order_id)` в БД — ловит гонку при параллельных вставках; `UniqueConstraintViolationException` обрабатывается как `skipped`.
+**HTTP-уровень** — повторный `POST /orders` с тем же `number` для того же магазина:
+- В таблице `orders` стоит `unique(shop_id, number)`.
+- `OrderService::createOrder` сначала ищет существующий — если есть, возвращает его и `notify="skipped"`.
+- `UniqueConstraintViolationException` при гонке двух параллельных запросов обрабатывается тем же способом.
+
+**Telegram-уровень** — повторный notify для уже отправленного заказа:
+- В `telegram_send_log` стоит `unique(shop_id, order_id)`.
+- Перед отправкой `TelegramNotificationService` проверяет `findByShopAndOrder` — если запись есть, отправка пропускается.
 
 ### Не валим заказ из-за Telegram
 
@@ -177,7 +183,9 @@ HTTP (Controller)
 - **Тесты на SQLite** — быстрее, не требуют поднимать PG. Production-схема — PostgreSQL.
 - **CORS — минимальный**, разрешает `localhost`/`127.0.0.1`. В проде — `nelmio/cors-bundle` + whitelist.
 - **Frontend без роутера** — один экран, `shopId` парсится из `window.location`. Default = 1 (засиженный shop).
-- **Логирование токенов** — `bot_token` не попадает в логи (только маскированный `chat_id`). Проверено в `MockTelegramClient` и `RealTelegramClient`.
+- **Логирование токенов** — `bot_token` не попадает в логи. Защита на двух уровнях:
+  - `MockTelegramClient` / `RealTelegramClient` — не пишут токен сами.
+  - `TokenScrubbingLogger` декорирует `@logger` и маскирует `/bot<id>:<token>/` → `/bot<id>:***/` в любых сообщениях (в т.ч. в авто-логах `symfony/http-client`).
 
 ---
 

@@ -115,6 +115,20 @@ final class OrderServiceTest extends KernelTestCase
         self::assertSame('bad chat_id', $log->getError());
     }
 
+    public function testRepeatedPostWithSameNumberDoesNotCreateDuplicateOrder(): void
+    {
+        $this->stubClient->shouldSucceed = true;
+
+        $first = $this->orderService->createOrder($this->shopId, 'A-5001', '700', 'Ольга');
+        self::assertSame(OrderCreationResult::NOTIFY_SENT, $first->notifyStatus);
+
+        $second = $this->orderService->createOrder($this->shopId, 'A-5001', '700', 'Ольга');
+
+        self::assertSame($first->order->getId(), $second->order->getId(), 'same (shop, number) must return existing order');
+        self::assertSame(OrderCreationResult::NOTIFY_SKIPPED, $second->notifyStatus, 'second call must not notify');
+        self::assertCount(1, $this->stubClient->calls, 'Telegram must be called once per unique (shop, number)');
+    }
+
     public function testDisabledIntegrationSkipsNotification(): void
     {
         // Toggle integration off
