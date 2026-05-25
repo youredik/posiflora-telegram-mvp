@@ -1,6 +1,6 @@
 # Posiflora Growth MVP — Telegram-интеграция
 
-MVP по [ТЗ](Тз_Для_Разработчика_—_Growth_Mvp_telegram_Интеграция%20\(6\).pdf): магазин подключает Telegram-бота, получает уведомления о новых заказах, видит панель статуса интеграции.
+MVP по ТЗ: магазин подключает Telegram-бота, получает уведомления о новых заказах, видит панель статуса интеграции.
 
 **Стек:** PHP 8.4 / Symfony 8 · PostgreSQL 16 · React 19 + TypeScript + Vite · Docker Compose · PHPUnit 13.
 
@@ -177,6 +177,8 @@ HTTP (Controller)
 ## 8. Допущения / упрощения MVP
 
 - **Авторизации нет** — MVP, любой может дёрнуть API. В реальности — JWT/session + шифрование `bot_token` at rest.
+- **Идемпотентность HTTP-уровня по `(shop_id, number)`** — повторный `POST /orders` с тем же `number` молча возвращает существующий заказ и `notify=skipped`, **даже если `total`/`customerName` отличаются** (берутся значения из первого запроса). Это стандартная upsert-семантика; на проде корректнее ввести явный `Idempotency-Key` header и при mismatch payload отвечать `409 Conflict`.
+- **Миграция `unique(shop_id, number)` на boevoy таблице** требует предварительной дедупликации — наш `app:db:init` через `updateSchema` сделает `ALTER TABLE ... ADD CONSTRAINT`, который **упадёт**, если уже есть дубли. В проде — отдельная миграция: сначала dedup, потом constraint.
 - **chat_id маскируется** в `GET /status` и в JSON-ответе `POST /telegram/connect`. В БД лежит в чистом виде (это нужно для отправки). В проде стоит шифровать `bot_token` (например, libsodium) и хранить ключ в KMS/Vault.
 - **Отправка синхронная** — внутри запроса `POST /orders`. Telegram-API тормозит? Заказ всё равно создастся (try/catch), но HTTP-ответ задержится. См. п.9.
 - **Сид через `app:db:init`** — встроенная Symfony-команда. Doctrine Migrations намеренно опущены — для 4 таблиц это лишний boilerplate в рамках 2-4 часов.

@@ -43,6 +43,7 @@ final class TelegramController
             (bool) ($payload['enabled'] ?? true),
         );
 
+        // Intentionally do not return botToken (write-only secret) and mask chatId.
         return new JsonResponse([
             'id' => $integration->getId(),
             'shopId' => $integration->getShopId(),
