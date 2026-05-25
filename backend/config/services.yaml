@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+parameters:
+    telegram.mode: '%env(string:TELEGRAM_MODE)%'
+    telegram.api_base: '%env(string:TELEGRAM_API_BASE)%'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # makes classes in src/ available to be used as services
+    App\:
+        resource: '../src/'
+
+    # Concrete Telegram clients
+    App\Telegram\MockTelegramClient:
+        arguments:
+            $logger: '@logger'
+
+    App\Telegram\RealTelegramClient:
+        arguments:
+            $httpClient: '@http_client'
+            $apiBase: '%telegram.api_base%'
+            $logger: '@logger'
+
+    App\EventListener\CorsListener:
+        arguments:
+            $allowOriginPattern: '%env(string:CORS_ALLOW_ORIGIN)%'
+
+    App\Telegram\TelegramClientFactory:
+        arguments:
+            $mode: '%telegram.mode%'
+            $mock: '@App\Telegram\MockTelegramClient'
+            $real: '@App\Telegram\RealTelegramClient'
+
+    # Resolve TelegramClientInterface via factory based on TELEGRAM_MODE
+    App\Telegram\TelegramClientInterface:
+        factory: ['@App\Telegram\TelegramClientFactory', 'create']

@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Editor
+.idea/
+.vscode/
+*.swp
+
+# Env — only local overrides (per Symfony convention, .env is committed)
+.env.local
+.env.*.local
+
+# PHP / Composer
+/backend/vendor/
+/backend/var/cache/
+/backend/var/log/
+/backend/var/sessions/
+/backend/.phpunit.cache/
+/backend/.phpunit.result.cache
+
+# Node / Vite
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+
+# Docker
+docker-compose.override.yml
+
+# Task PDF — keep out of git
+*.pdf

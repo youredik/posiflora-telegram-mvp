@@ -1,0 +1,117 @@
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --text: #1a1d22;
+  --muted: #6b7280;
+  --border: #e4e7eb;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --ok-bg: #ecfdf5;
+  --ok-text: #047857;
+  --err-bg: #fef2f2;
+  --err-text: #b91c1c;
+  --hint-bg: #fffbeb;
+}
+
+* { box-sizing: border-box; }
+
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  color: var(--text);
+}
+
+.page__header h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.page__subtitle {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.card--hint { background: var(--hint-bg); }
+.card--hint ol { margin: 0; padding-left: 18px; line-height: 1.55; }
+.card--hint code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.form { display: flex; flex-direction: column; gap: 14px; }
+
+.form__row { display: flex; flex-direction: column; gap: 6px; }
+.form__row span { font-size: 13px; color: var(--muted); }
+
+.form__row input[type="text"] {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  background: #fff;
+  font-family: inherit;
+}
+
+.form__row--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.form__row--inline span { color: var(--text); font-size: 14px; }
+
+.btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text);
+}
+
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn--primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  align-self: flex-start;
+}
+.btn--primary:hover:enabled { background: var(--primary-hover); }
+
+.status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 8px;
+  margin: 0 0 16px;
+  font-size: 14px;
+}
+.status dt { color: var(--muted); }
+.status dd { margin: 0; }
+
+.banner {
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.banner--ok { background: var(--ok-bg); color: var(--ok-text); }
+.banner--err { background: var(--err-bg); color: var(--err-text); }
