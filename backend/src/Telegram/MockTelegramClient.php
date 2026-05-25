@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Telegram;
 
+use App\Service\ChatIdMasker;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
@@ -22,20 +23,10 @@ final class MockTelegramClient implements TelegramClientInterface
     {
         // Never log bot_token in plaintext.
         $this->logger->info('[MockTelegram] sendMessage', [
-            'chat_id' => self::maskChatId($chatId),
+            'chat_id' => ChatIdMasker::mask($chatId),
             'text' => $text,
         ]);
 
         return TelegramSendResult::ok();
-    }
-
-    private static function maskChatId(string $chatId): string
-    {
-        $len = strlen($chatId);
-        if ($len <= 4) {
-            return str_repeat('*', $len);
-        }
-
-        return substr($chatId, 0, 2) . str_repeat('*', max(0, $len - 4)) . substr($chatId, -2);
     }
 }

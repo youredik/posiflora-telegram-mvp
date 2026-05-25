@@ -76,7 +76,6 @@
         }
     },
     "require-dev": {
-        "dama/doctrine-test-bundle": "^8.6",
         "phpunit/phpunit": "^13.1",
         "symfony/phpunit-bridge": "^8.0"
     }

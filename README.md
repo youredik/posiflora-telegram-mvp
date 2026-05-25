@@ -54,6 +54,8 @@ php bin/console app:db:init                  # схема + сид
 php -S 0.0.0.0:8000 -t public public/index.php
 ```
 
+> **Внимание:** `php -S` — встроенный однопоточный сервер, **только для разработки**. В продакшене — `nginx` + `php-fpm` (или RoadRunner / FrankenPHP).
+
 ### Frontend
 ```bash
 cd frontend
